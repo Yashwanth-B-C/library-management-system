@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - LibraByte</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>📚</text></svg>">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>html, body { height: 100%; }</style>
+</head>
+<body>
+    <header class="site-header container-fluid">
+        <div class="container d-flex align-items-center justify-content-between">
+            <div class="site-brand">
+                <span class="logo-accent">Libra</span><span class="logo-dark">Byte</span>
+            </div>
+            <div class="top-cta">
+                <div>Have an account?</div>
+                <a href="/login.html" class="btn btn-outline-secondary">Log In</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container auth-hero">
+        <div class="auth-left">
+            <div class="auth-panel">
+                <div class="auth-title">Create Account</div>
+                <div class="auth-subtitle">Join LibraByte and start exploring</div>
+
+                <div id="alertContainer"></div>
+
+                <form id="registerForm" onsubmit="handleRegister(event)">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="name" name="name" placeholder="John Doe" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="email" name="email" placeholder="you@email.com" required>
+                    </div>
+
+                    <div class="mb-3 position-relative">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" placeholder="Create a strong password" required>
+                        <button type="button" class="btn btn-link position-absolute" style="right:10px;top:38px;color:var(--accent-green);" id="passwordToggle" onclick="togglePasswordVisibility('password')"><i class="fas fa-eye"></i></button>
+                        <div class="form-text">At least 6 characters with uppercase, lowercase, and numbers</div>
+                    </div>
+
+                    <div class="mb-3 position-relative">
+                        <label for="confirmPassword" class="form-label">Confirm Password</label>
+                        <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" placeholder="Re-enter your password" required>
+                        <button type="button" class="btn btn-link position-absolute" style="right:10px;top:38px;color:var(--accent-green);" id="confirmPasswordToggle" onclick="togglePasswordVisibility('confirmPassword')"><i class="fas fa-eye"></i></button>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary custom">Register</button>
+                </form>
+
+                <div class="auth-footer-links">Already have an account? <a href="/login.html">Login here</a></div>
+            </div>
+        </div>
+
+        <div class="auth-right">
+            <img src="/book-images/stacked-books.png" alt="Books illustration" class="illustration">
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function togglePasswordVisibility(fieldId) {
+            const input = document.getElementById(fieldId);
+            const toggle = document.getElementById(fieldId === 'password' ? 'passwordToggle' : 'confirmPasswordToggle');
+            if (input.type === 'password') { input.type = 'text'; toggle.innerHTML = '<i class="fas fa-eye-slash"></i>'; }
+            else { input.type = 'password'; toggle.innerHTML = '<i class="fas fa-eye"></i>'; }
+        }
+    </script>
+    <script src="/js/auth.js"></script>
+</body>
+</html>

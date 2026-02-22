@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - LibraByte</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>📚</text></svg>">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        html, body { height: 100%; }
+        body { display: flex; flex-direction: column; background-color: var(--page-bg); }
+        .main-container { flex: 1; }
+        .sidebar { background-color: var(--panel-bg); box-shadow: 2px 0 5px rgba(0,0,0,0.05); }
+        .nav-link { color: #495057 !important; font-weight: 500; padding: 10px 12px; }
+        .nav-link.active { color: var(--accent-green) !important; background-color: #f4f6f2; border-left: 4px solid var(--accent-green); }
+        main { background-color: transparent; }
+        .tab-content { background-color: var(--panel-bg); padding: 1.25rem; border-radius: 10px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+        .card { border: none; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .book-card { border: none; box-shadow: 0 2px 8px rgba(0,0,0,0.06); padding: 12px; border-radius: 8px; transition: transform 0.2s; }
+        .book-card:hover { transform: translateY(-5px); }
+        .book-image { width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; }
+        footer { background-color: var(--panel-bg); margin-top: auto; color: var(--muted); padding: 1rem 0; font-size: 0.9rem; border-top: 1px solid #eee; }
+        .navbar-text { font-size: 0.95rem; color: var(--muted); }
+    </style>
+</head>
+<body>
+    <header class="site-header container-fluid">
+        <div class="container d-flex align-items-center justify-content-between">
+            <div class="site-brand"><i class="fas fa-book"></i>&nbsp;<span class="logo-dark">LibraByte</span></div>
+            <div class="top-cta">
+                <span id="userName" style="font-weight:600;color:var(--accent-green)">User</span>
+                <button class="btn btn-outline-secondary" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container-fluid main-container">
+        <div class="row h-100">
+            <nav class="col-md-2 d-md-block sidebar">
+                <div class="position-sticky pt-3">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#overview" data-bs-toggle="tab">Overview</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#browse-books" data-bs-toggle="tab">Browse Books</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#borrowed-books" data-bs-toggle="tab">Borrowed Books</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#fines" data-bs-toggle="tab">My Fines</a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <main class="col-md-10 ms-sm-auto px-md-4 py-4">
+                <div class="tab-content">
+                    <!-- Overview Tab -->
+                    <div class="tab-pane fade show active" id="overview">
+                        <h2 class="mb-4">Dashboard Overview</h2>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h6 class="card-title text-muted">Books Borrowed</h6>
+                                        <h3 id="totalBorrowed">0</h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h6 class="card-title text-muted">Active Borrows</h6>
+                                        <h3 id="activeBorrows">0</h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h6 class="card-title text-muted">Books Returned</h6>
+                                        <h3 id="booksReturned">0</h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h6 class="card-title text-muted">Total Fine</h6>
+                                        <h3 id="totalFine">Rs. 0</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Browse Books Tab -->
+                    <div class="tab-pane fade" id="browse-books">
+                        <h2 class="mb-4">Browse Available Books</h2>
+                        <div class="mb-3">
+                            <input type="text" class="form-control" id="searchBook" placeholder="Search by title, author, or category" onkeyup="searchBooks()">
+                        </div>
+                        <div id="booksContainer" class="row">
+                            <p class="text-muted">Loading books...</p>
+                        </div>
+                    </div>
+
+                    <!-- Borrowed Books Tab -->
+                    <div class="tab-pane fade" id="borrowed-books">
+                        <h2 class="mb-4">My Borrowed Books</h2>
+                        <div id="borrowedBooksContainer" class="table-responsive">
+                            <p class="text-muted">Loading borrowed books...</p>
+                        </div>
+                    </div>
+
+                    <!-- Fines Tab -->
+                    <div class="tab-pane fade" id="fines">
+                        <h2 class="mb-4">Fine Details</h2>
+                        <div id="finesContainer">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="table-responsive fines-table">
+                                        <table class="table table-striped mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Book</th>
+                                                    <th>Due Date</th>
+                                                    <th>Days Overdue</th>
+                                                    <th>Fine (Rs.)</th>
+                                                    <th>Status</th>
+                                                    <th class="text-end">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="finesTableBody">
+                                                <tr><td colspan="6" class="text-muted">Loading fine details...</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="mt-3 d-flex justify-content-between align-items-center">
+                                        <div class="text-muted small">If you believe an amount is incorrect, contact support.</div>
+                                        <div>
+                                            <span class="h5 mb-0 me-3">Total Due: <strong id="totalDue">Rs. 0</strong></span>
+                                            <button class="btn btn-primary custom btn-sm" id="payAllBtn" onclick="payAllFines()" disabled>Pay All</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Book Borrow Modal -->
+    <div class="modal fade" id="borrowModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Book Borrowing</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>You will borrow this book for 14 days.</p>
+                    <p id="borrowBookTitle"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="confirmBorrow()">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Borrow Success Modal -->
+    <div class="modal fade" id="borrowSuccessModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-body text-center py-5">
+                    <h3 class="mb-3">Book Borrowed Successfully</h3>
+                    <p class="lead" id="sloganText"></p>
+                    <p class="text-muted">Redirecting to dashboard...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center py-4">
+        <div class="container">
+            <p class="mb-0">&copy; 2026 LibraByte. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/user.js"></script>
+</body>
+</html>

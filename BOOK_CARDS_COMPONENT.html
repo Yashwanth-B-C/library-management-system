@@ -1,0 +1,350 @@
+<!-- Book Card Component - Ready to Use -->
+<!-- Add this CSS to your stylesheet or <style> tag -->
+<style>
+    /* Book Grid Container */
+    .books-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 2rem;
+        padding: 2rem 0;
+    }
+
+    /* Individual Book Card */
+    .book-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .book-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Book Cover Image */
+    .book-cover {
+        width: 100%;
+        height: 280px;
+        object-fit: cover;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 3rem;
+    }
+
+    .book-cover.missing {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Book Info Section */
+    .book-info {
+        padding: 1.5rem;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .book-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 0.5rem;
+        line-height: 1.4;
+    }
+
+    .book-author {
+        color: #666;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .book-author::before {
+        content: "✍️ ";
+        margin-right: 0.3rem;
+    }
+
+    .book-category {
+        display: inline-block;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+    }
+
+    .book-description {
+        color: #777;
+        font-size: 0.85rem;
+        line-height: 1.5;
+        margin-bottom: 1rem;
+        flex-grow: 1;
+    }
+
+    /* Availability Status */
+    .book-availability {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 1rem;
+        border-top: 1px solid #eee;
+    }
+
+    .available-copies {
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .available-copies.in-stock {
+        color: #198754;
+    }
+
+    .available-copies.low-stock {
+        color: #ffc107;
+    }
+
+    .available-copies.out-of-stock {
+        color: #dc3545;
+    }
+
+    /* Action Button */
+    .book-action-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .book-action-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .book-action-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .books-grid {
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .book-cover {
+            height: 240px;
+        }
+
+        .book-info {
+            padding: 1rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .books-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .book-cover {
+            height: 300px;
+        }
+    }
+</style>
+
+<!-- HTML Template for Book Cards -->
+<!-- Use this in your dashboard with dynamic data -->
+<div class="books-grid" id="booksContainer">
+    <!-- Book cards will be generated here dynamically -->
+</div>
+
+<!-- JavaScript to render book cards -->
+<script>
+    /**
+     * Render book cards with images
+     * @param {Array} books - Array of book objects from API
+     */
+    function renderBooks(books) {
+        const container = document.getElementById('booksContainer');
+        container.innerHTML = '';
+
+        books.forEach(book => {
+            const card = document.createElement('div');
+            card.className = 'book-card';
+            
+            // Determine availability class
+            let availabilityClass = 'in-stock';
+            if (book.available_copies === 0) {
+                availabilityClass = 'out-of-stock';
+            } else if (book.available_copies <= 2) {
+                availabilityClass = 'low-stock';
+            }
+
+            card.innerHTML = `
+                <img 
+                    src="${book.book_image || 'https://via.placeholder.com/250x280?text=' + encodeURIComponent(book.title)}" 
+                    alt="${book.title}" 
+                    class="book-cover"
+                    onerror="this.src='https://via.placeholder.com/250x280?text=' + encodeURIComponent('${book.title}')"
+                >
+                <div class="book-info">
+                    <h3 class="book-title">${book.title}</h3>
+                    <p class="book-author">${book.author}</p>
+                    <span class="book-category">${book.category}</span>
+                    <p class="book-description">${book.description || 'No description available'}</p>
+                    <div class="book-availability">
+                        <span class="available-copies ${availabilityClass}">
+                            📚 ${book.available_copies} available
+                        </span>
+                        <button 
+                            class="book-action-btn" 
+                            onclick="issueBook(${book.id})"
+                            ${book.available_copies === 0 ? 'disabled' : ''}
+                        >
+                            ${book.available_copies > 0 ? 'Issue' : 'Unavailable'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(card);
+        });
+    }
+
+    /**
+     * Fetch and display books
+     */
+    async function loadBooks(search = '') {
+        try {
+            const token = localStorage.getItem('token');
+            const url = search 
+                ? `/api/user/books?search=${encodeURIComponent(search)}`
+                : '/api/user/books';
+
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+                renderBooks(data.data);
+            } else {
+                console.error('Error loading books:', data.message);
+                document.getElementById('booksContainer').innerHTML = 
+                    '<p style="grid-column: 1/-1; text-align: center; padding: 2rem;">No books found</p>';
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            document.getElementById('booksContainer').innerHTML = 
+                '<p style="grid-column: 1/-1; text-align: center; padding: 2rem; color: #dc3545;">Error loading books</p>';
+        }
+    }
+
+    /**
+     * Issue a book to current user
+     */
+    async function issueBook(bookId) {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/user/issue-book', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ book_id: bookId })
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+                alert('Book issued successfully!');
+                loadBooks(); // Reload the books list
+            } else {
+                alert('Error issuing book: ' + data.message);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred while issuing the book');
+        }
+    }
+
+    // Load books when page loads
+    document.addEventListener('DOMContentLoaded', loadBooks);
+</script>
+
+<!-- Alternative: Using Bootstrap Grid if you prefer -->
+<div id="booksContainer" class="row g-4">
+    <!-- Books will be rendered here -->
+</div>
+
+<script>
+    /**
+     * Render books using Bootstrap grid
+     */
+    function renderBooksBootstrap(books) {
+        const container = document.getElementById('booksContainer');
+        container.innerHTML = '';
+
+        books.forEach(book => {
+            const availabilityClass = book.available_copies === 0 ? 'out-of-stock' : 
+                                     book.available_copies <= 2 ? 'low-stock' : 'in-stock';
+
+            const col = document.createElement('div');
+            col.className = 'col-lg-3 col-md-4 col-sm-6';
+            col.innerHTML = `
+                <div class="book-card">
+                    <img 
+                        src="${book.book_image || 'https://via.placeholder.com/250x280?text=' + encodeURIComponent(book.title)}" 
+                        alt="${book.title}" 
+                        class="book-cover"
+                        onerror="this.src='https://via.placeholder.com/250x280?text=' + encodeURIComponent('${book.title}')"
+                    >
+                    <div class="book-info">
+                        <h5 class="book-title">${book.title}</h5>
+                        <p class="book-author">${book.author}</p>
+                        <span class="book-category">${book.category}</span>
+                        <p class="book-description">${book.description || 'No description available'}</p>
+                        <div class="book-availability">
+                            <span class="available-copies ${availabilityClass}">
+                                📚 ${book.available_copies} available
+                            </span>
+                            <button 
+                                class="book-action-btn" 
+                                onclick="issueBook(${book.id})"
+                                ${book.available_copies === 0 ? 'disabled' : ''}
+                            >
+                                ${book.available_copies > 0 ? 'Issue' : 'Unavailable'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(col);
+        });
+    }
+</script>
